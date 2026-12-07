@@ -3,6 +3,7 @@ use std::io::{self, BufRead, BufReader};
 use std::fs::File;
 use std::collections::{HashMap, HashSet};
 use clap::Parser;
+use ndarray::{arr1, arr2, Array2};
 
 #[derive(Debug, Parser)]
 #[command(author="Andrew Powers", version="0.1")]
@@ -44,6 +45,33 @@ pub fn store_tree_locations(file: String) -> Result<HashMap<u64, Vec<u64>>> {
         }
     }
     Ok(tree_locations)
+}
+
+// Count for all rotational symmetries
+// One way to think about this is looking at row_b > row_a
+// && col_b > col_a
+// && col_ba_dist == col_a_row_a_dist == col_b_row_b_dist == row_abdist
+pub fn rotation_count_squares(tree_locations: &HashMap<u64, Vec<u64>>) -> u64 {
+    let mut total: u64 = 0;
+
+    let row_sets: HashMap<u64, HashSet<u64>> = tree_locations
+        .iter()
+        .map(|(&row, cols)| (row, cols.iter().copied().collect()))
+        .collect();
+
+
+    // row_a (iter through the rows)
+    for (&row_a, cols) in tree_locations {
+        // col_a (iter through the vec of each row)
+        for col_a in 0..cols.len() {
+            let mut mat: Array2::<u64> = Array2::zeros((4,2));
+            mat[0, 0] = row_a;
+            mat[0, 1] = col_a;
+
+            
+        }
+    }
+    
 }
 
 // iter through the keys of our HashMap and determine if we ever meet the same type of criteria as
