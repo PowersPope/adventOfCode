@@ -1,6 +1,7 @@
 use assert_cmd::cargo_bin_cmd;
-use day3::{store_tree_locations, count_squares};
+use day3::{store_tree_locations, count_squares, count_rotated_squares};
 use std::collections::HashMap;
+use ndarray::{array, Array};
 
 #[cfg(test)]
 mod tests {
@@ -21,10 +22,10 @@ mod tests {
             (4, vec![0, 4]),
         ]);
 
-    let read_map = store_tree_locations("tests/inputs/map1.1.txt".to_string())
-        .expect("store_tree_locations should succeed on valid test input map1.1.txt");
+        let read_map = store_tree_locations("tests/inputs/map1.1.txt".to_string())
+            .expect("store_tree_locations should succeed on valid test input map1.1.txt");
 
-    assert_eq!(read_map, map);
+        assert_eq!(read_map, map);
     }
 
     #[test]
@@ -43,7 +44,6 @@ mod tests {
         let read_map = store_tree_locations("tests/inputs/map1.1.txt".to_string())
             .expect("Map 1.1 failed to read");
         let output = count_squares(&read_map);
-
         assert_eq!(output, expected);
     }
 
@@ -117,7 +117,7 @@ fn rotation_maps_1square() {
     
     for map in maps {
         cargo_bin_cmd!("day3")
-            .arg(map)
+            .args(&[map, "-r".to_string()])
             .assert()
             .success()
             .stdout("1\n");
