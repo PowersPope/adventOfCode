@@ -24,6 +24,18 @@ pub fn open(filename: &str) -> Result<Box<dyn BufRead>> {
     }
 }
 
+// Generate a contiguous barcode
+pub fn read_barcode_oneline(file: String) -> Result<String> {
+    let mut barcode = String::new();
+    let file_contents = open(&file)?;
+
+    for line in file_contents.lines() {
+        let line = line?;
+        barcode.push_str(line.trim());
+    }
+    Ok(barcode)
+}
+
 // iterate through the file and determine the smallest possible sequence needed to complete that
 // order
 pub fn scan_barcodes(file: String) -> Result<i64> {
@@ -87,6 +99,38 @@ pub fn build_strings_for_testing(barcode_size: usize, k: usize, char_set: &HashS
         .collect();
 
     Ok(barcodes)
+}
+
+// look through our outputted combinations and see if there are any redundant or repeating elements
+// within them
+pub fn determine_repeating_elements(input_barcode: &str) -> Result<i64> {
+    let bytes = input_barcode.as_bytes();
+    let len = bytes.len();
+
+    for k in 1..=len {
+        let mut slots: Vec<Option<u8>> = vec![None; k];
+        let mut conflicts = false;
+
+        for (i, &ch) in bytes.iter().enumerate() {
+            if ch == b'?' {
+                continue;
+            }
+
+            let slot = &mut slots[i % k];
+            match *slot {
+               None => *slot = Some(ch),
+               Some(existing) if existing != ch => {
+                conflicts = true;
+                break;
+               }
+               Some(_) => {}
+            }
+        }
+        if !conflicts {
+            return Ok(k as i64)
+        }
+    }
+    Ok(0)
 }
 
 // Compare the barcode vs the sequence and return true if it all matches besides '?'
